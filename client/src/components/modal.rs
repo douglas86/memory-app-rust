@@ -35,12 +35,14 @@ impl Modal {
                 Task::none()
             }
             MsgModal::Submit => {
-                self.show_modal = false;
+                if self.form.form_validation() {
+                    self.show_modal = false;
 
-                let f = self.form.return_form_data();
-                println!("{:?}", f);
+                    let f = self.form.return_form_data();
+                    println!("{:?}", f);
 
-                self.form = Form::default();
+                    self.form = Form::default();
+                }
 
                 Task::none()
             }
@@ -52,15 +54,31 @@ impl Modal {
         let buttons = Row::new()
             .push(
                 button("Submit")
-                    .on_press(MsgModal::Submit)
-                    .style(|_theme, _status| button::Style {
-                        background: Some(iced::Background::Color(Color::from_rgb8(179, 196, 26))),
-                        text_color: Color::WHITE,
-                        border: iced::Border {
-                            radius: 6.0.into(),
-                            ..iced::Border::default()
+                    .on_press_maybe(self.form.form_validation().then_some(MsgModal::Submit))
+                    .style(|_theme, status| match status {
+                        // gray out submit button when validation is false
+                        button::Status::Disabled => button::Style {
+                            background: Some(iced::Background::Color(Color::from_rgb8(
+                                130, 130, 130,
+                            ))),
+                            border: iced::Border {
+                                radius: 7.0.into(),
+                                ..iced::Border::default()
+                            },
+                            ..button::Style::default()
                         },
-                        ..button::Style::default()
+                        // when validation is true run this section to highlight submit button
+                        _ => button::Style {
+                            background: Some(iced::Background::Color(Color::from_rgb8(
+                                179, 196, 26,
+                            ))),
+                            text_color: Color::WHITE,
+                            border: iced::Border {
+                                radius: 6.0.into(),
+                                ..iced::Border::default()
+                            },
+                            ..button::Style::default()
+                        },
                     }),
             )
             .push(

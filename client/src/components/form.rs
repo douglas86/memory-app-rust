@@ -116,6 +116,19 @@ impl Form {
         self
     }
 
+    // runs form validation on all input boxes including image picker
+    pub fn form_validation(&self) -> bool {
+        if !self.title.trim().is_empty()
+            && !self.description.trim().is_empty()
+            && !self.tags.trim().is_empty()
+            && !self.image.is_none()
+        {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     // pick an image but must be png, jpg or jpeg
     async fn pick_image() -> Option<PathBuf> {
         let file = rfd::AsyncFileDialog::new()
