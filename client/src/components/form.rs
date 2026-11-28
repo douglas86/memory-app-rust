@@ -111,10 +111,12 @@ impl Form {
         container(form).into()
     }
 
+    // clears the form of all data when called
     pub fn return_form_data(&self) -> &Self {
         self
     }
 
+    // pick an image but must be png, jpg or jpeg
     async fn pick_image() -> Option<PathBuf> {
         let file = rfd::AsyncFileDialog::new()
             .add_filter("*.png", &["png", "jpg", "jpeg"])
