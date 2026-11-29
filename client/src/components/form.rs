@@ -121,6 +121,12 @@ impl Form {
         self
     }
 
+    pub fn to_memory(&self) {
+        let form_data = self.return_form_data();
+
+        println!("{:?}", form_data);
+    }
+
     // runs form validation on all input boxes including image picker
     pub fn form_validation(&self) -> bool {
         if !self.title.trim().is_empty()
@@ -128,9 +134,9 @@ impl Form {
             && !self.tags.trim().is_empty()
             && !self.image.is_none()
         {
-            return true;
+            true
         } else {
-            return false;
+            false
         }
     }
 
