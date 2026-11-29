@@ -105,7 +105,12 @@ impl Form {
                     text_input("Tags (comma-separated)...", &self.tags)
                         .on_input(MsgForm::TagChanged),
                 )
-                .push(image_picker),
+                .push(image_picker)
+                .push(if !self.form_validation() {
+                    text("All fields need to be filled in").color(Color::from_rgb8(255, 0, 0))
+                } else {
+                    text("")
+                }),
         );
 
         container(form).into()
