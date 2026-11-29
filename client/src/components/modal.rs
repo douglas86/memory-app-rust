@@ -38,8 +38,7 @@ impl Modal {
                 if self.form.form_validation() {
                     self.show_modal = false;
 
-                    let f = self.form.return_form_data();
-                    println!("{:?}", f);
+                    self.to_memory();
 
                     self.form = Form::default();
                 }
@@ -48,6 +47,12 @@ impl Modal {
             }
             MsgModal::Form(form) => self.form.form_update(form).map(MsgModal::Form),
         }
+    }
+
+    pub fn to_memory(&self) {
+        let form_data = self.form.return_form_data();
+
+        println!("{:?}", form_data);
     }
 
     pub fn modal_view(&self) -> Element<'_, MsgModal> {

@@ -116,7 +116,7 @@ impl Form {
         container(form).into()
     }
 
-    // clears the form of all data when called
+    // returns all data that is stored in the Form struct
     pub fn return_form_data(&self) -> &Self {
         self
     }
