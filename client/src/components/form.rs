@@ -4,6 +4,7 @@
 
 use iced::widget::{Column, Row, button, container, text, text_input};
 use iced::{Alignment, Color, Element, Task};
+use rkyv::{Archive, Deserialize, Serialize};
 use std::path::PathBuf;
 
 #[derive(Default, Debug, Clone)]
@@ -12,6 +13,16 @@ pub struct Form {
     image: Option<PathBuf>,
     description: String,
     tags: String,
+}
+
+#[derive(Archive, Serialize, Deserialize, Debug, Clone)]
+pub struct CreateMemory {
+    id: [u8; 16],
+    title: String,
+    image: Vec<u8>,
+    description: String,
+    tags: Vec<String>,
+    created_at: i64,
 }
 
 #[derive(Debug, Clone)]

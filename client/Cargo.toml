@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 iced = "0.14.0"
 rfd = "0.18.0"
+rkyv = "0.8.18"
+serde = { version = "1.0.229", features = ["derive"] }
+uuid = { version = "1.29.3", features = ["v7"] }
