@@ -132,9 +132,22 @@ impl Form {
         self
     }
 
+    // send data to Axum using the CreateMemory struct
+    // this is for creating the form data to zero copy frameworks
     pub fn to_memory(&self) {
         let form_data = self.return_form_data();
 
+        // tags: form_data.tags.split(",").map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect::<Vec<String>>();
+
+        println!(
+            "Tags: {:?}",
+            form_data
+                .tags
+                .split(",")
+                .map(|x| x.trim().to_string())
+                .filter(|x| !x.is_empty())
+                .collect::<Vec<String>>()
+        );
         println!("{:?}", form_data);
     }
 
