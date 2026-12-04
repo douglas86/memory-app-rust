@@ -6,6 +6,7 @@ use iced::widget::{Column, Row, button, container, text, text_input};
 use iced::{Alignment, Color, Element, Task};
 use rkyv::{Archive, Deserialize, Serialize};
 use std::path::PathBuf;
+use uuid::Uuid;
 
 #[derive(Default, Debug, Clone)]
 pub struct Form {
@@ -39,28 +40,23 @@ impl Form {
         match message {
             MsgForm::TitleChanged(title) => {
                 self.title = title;
-                println!("Title: {}", self.title);
 
                 Task::none()
             }
             MsgForm::DescriptionChanged(description) => {
                 self.description = description;
-                println!("Description: {}", self.description);
 
                 Task::none()
             }
             MsgForm::TagChanged(tag) => {
                 self.tags = tag;
-                println!("Tag: {}", self.tags);
 
                 Task::none()
             }
             MsgForm::ImageChanged(path) => {
                 self.image = path;
 
-                if let Some(path) = &self.image {
-                    println!("Image path: {:?}", path);
-                }
+                if let Some(_path) = &self.image {}
 
                 Task::none()
             }
@@ -134,21 +130,31 @@ impl Form {
 
     // send data to Axum using the CreateMemory struct
     // this is for creating the form data to zero copy frameworks
-    pub fn to_memory(&self) {
+    pub fn to_memory(&self) -> std::result::Result<Vec<u8>, String> {
         let form_data = self.return_form_data();
 
-        // uuid: Uuid:now_v7().into_bytes()
-        // tags: form_data.tags.split(",").map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect::<Vec<String>>();
-        // created_at: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64
-
-        println!(
-            "standard_time: {:?}",
-            std::time::SystemTime::now()
+        let memory = CreateMemory {
+            id: Uuid::now_v7().into_bytes(),
+            title: self.title.clone(),
+            image: std::fs::read(self.image.as_ref().unwrap()).unwrap(),
+            description: self.description.clone(),
+            tags: form_data
+                .tags
+                .split(",")
+                .map(|x| x.trim().to_string())
+                .filter(|x| !x.is_empty())
+                .collect::<Vec<String>>(),
+            created_at: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
-                .as_millis() as i64
-        );
-        println!("{:?}", form_data);
+                .as_millis() as i64,
+        };
+
+        let z = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).expect("Reason");
+
+        println!("data: {:?}", z);
+
+        Ok(z.into_vec())
     }
 
     // runs form validation on all input boxes including image picker
