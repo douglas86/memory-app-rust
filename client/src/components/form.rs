@@ -6,7 +6,6 @@ use iced::widget::{Column, Row, button, container, text, text_input};
 use iced::{Alignment, Color, Element, Task};
 use rkyv::{Archive, Deserialize, Serialize};
 use std::path::PathBuf;
-use uuid::Uuid;
 
 #[derive(Default, Debug, Clone)]
 pub struct Form {
@@ -140,8 +139,15 @@ impl Form {
 
         // uuid: Uuid:now_v7().into_bytes()
         // tags: form_data.tags.split(",").map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect::<Vec<String>>();
+        // created_at: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64
 
-        println!("UUID: {:?}", Uuid::now_v7().into_bytes());
+        println!(
+            "standard_time: {:?}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_millis() as i64
+        );
         println!("{:?}", form_data);
     }
 
