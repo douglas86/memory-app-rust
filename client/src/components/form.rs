@@ -190,14 +190,25 @@ impl Form {
 mod tests {
     use super::*;
 
-    // TODO: Test when all fields are filled - all four fields should return false
     // TODO: test bypassing "   " whitespace (spaces/tabs) to prove cannot bypass validation
     // TODO: all four populated with non-whitespace values returns true
 
     #[test]
-    fn test_all_fields_filled_in() {
+    fn test_form_validation_returns_false_when_all_fields_blank() {
         let form = Form::default();
 
         assert_eq!(form.form_validation(), false);
+    }
+
+    #[test]
+    fn test_form_validation_returns_true_when_all_fields_are_not_blank() {
+        let mut form = Form::default();
+
+        let _ = form.form_update(MsgForm::TitleChanged("My Title".to_string()));
+        let _ = form.form_update(MsgForm::DescriptionChanged("My Description".to_string()));
+        let _ = form.form_update(MsgForm::ImageChanged(Some(PathBuf::from("test.png"))));
+        let _ = form.form_update(MsgForm::TagChanged("My tag".to_string()));
+
+        assert_eq!(form.form_validation(), true);
     }
 }
