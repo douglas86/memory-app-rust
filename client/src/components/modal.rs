@@ -36,10 +36,12 @@ impl Modal {
             }
             MsgModal::Submit => {
                 if self.form.form_validation() {
-                    self.show_modal = false;
+                    self.show_modal = false; // closes the model on form submit
 
-                    self.form.to_memory();
+                    // handler to submit the data to server
+                    self.form.to_memory().expect("There is nothing to submit");
 
+                    // Resets the form once data has been submitted
                     self.form = Form::default();
                 }
 

@@ -130,7 +130,7 @@ impl Form {
 
     // send data to Axum using the CreateMemory struct
     // this is for creating the form data to zero copy frameworks
-    pub fn to_memory(&self) -> std::result::Result<Vec<u8>, String> {
+    pub fn to_memory(&self) -> Result<Vec<u8>, String> {
         let form_data = self.return_form_data();
 
         let memory = CreateMemory {
@@ -152,7 +152,7 @@ impl Form {
 
         let z = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).expect("Reason");
 
-        println!("data: {:?}", z);
+        println!("data: Data received successfully");
 
         Ok(z.into_vec())
     }
