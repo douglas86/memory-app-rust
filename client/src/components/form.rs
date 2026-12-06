@@ -137,7 +137,7 @@ impl Form {
         let memory = CreateMemory {
             id: Uuid::now_v7().into_bytes(),
             title: self.title.clone(),
-            image: async_std::fs::read(self.image.as_ref().unwrap())
+            image: async_std::fs::read(self.image.as_ref().ok_or("There is no image")?)
                 .await
                 .map_err(|err| err.to_string())?,
             description: self.description.clone(),
