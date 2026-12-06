@@ -149,7 +149,7 @@ impl Form {
                 .collect::<Vec<String>>(),
             created_at: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .map_err(|err| err.to_string())?
                 .as_millis() as i64,
         };
 
