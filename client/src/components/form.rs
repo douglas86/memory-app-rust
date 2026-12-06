@@ -211,4 +211,16 @@ mod tests {
 
         assert_eq!(form.form_validation(), true);
     }
+
+    #[test]
+    fn test_cant_bypass_validation_rules_with_space_or_tab() {
+        let mut form = Form::default();
+
+        let _ = form.form_update(MsgForm::TitleChanged("  \t   ".to_string()));
+        let _ = form.form_update(MsgForm::DescriptionChanged("  \t   ".to_string()));
+        let _ = form.form_update(MsgForm::ImageChanged(Some(PathBuf::from("test.png"))));
+        let _ = form.form_update(MsgForm::TagChanged("  \t   ".to_string()));
+
+        assert_eq!(form.form_validation(), false);
+    }
 }
