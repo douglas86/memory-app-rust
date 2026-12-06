@@ -190,9 +190,6 @@ impl Form {
 mod tests {
     use super::*;
 
-    // TODO: test bypassing "   " whitespace (spaces/tabs) to prove cannot bypass validation
-    // TODO: all four populated with non-whitespace values returns true
-
     #[test]
     fn test_form_validation_returns_false_when_all_fields_blank() {
         let form = Form::default();
