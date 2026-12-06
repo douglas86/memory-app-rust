@@ -233,4 +233,16 @@ mod tests {
                 .contains("There is no image")
         );
     }
+
+    #[test]
+    fn test_non_existing_file_path() {
+        let mut form = Form::default();
+
+        let _ = form.form_update(MsgForm::ImageChanged(Some(PathBuf::from(
+            "non_existing.png",
+        ))));
+
+        let result = async_std::task::block_on(form.to_memory());
+        assert!(result.is_err())
+    }
 }
