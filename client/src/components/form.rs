@@ -153,13 +153,8 @@ impl Form {
                 .as_millis() as i64,
         };
 
-        let z = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).map_err(|error| {
-            if error.to_string().is_empty() {
-                error.to_string()
-            } else {
-                println!("Data sent successfully").to_string()
-            }
-        })?;
+        let z =
+            rkyv::to_bytes::<rkyv::rancor::Error>(&memory).map_err(|error| error.to_string())?;
 
         println!("data: Data received successfully");
 
