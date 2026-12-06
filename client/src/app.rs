@@ -9,7 +9,6 @@ pub struct App {
 #[derive(Debug, Clone)]
 pub enum Msg {
     Modal(MsgModal),
-    ResetForm,
 }
 
 impl App {
