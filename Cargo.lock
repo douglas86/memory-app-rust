@@ -923,7 +923,6 @@ dependencies = [
  "iced",
  "rfd",
  "rkyv",
- "serde",
  "uuid",
 ]
 
