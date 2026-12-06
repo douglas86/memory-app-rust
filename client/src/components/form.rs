@@ -185,3 +185,19 @@ impl Form {
         file.map(|f| f.path().to_path_buf())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // TODO: Test when all fields are filled - all four fields should return false
+    // TODO: test bypassing "   " whitespace (spaces/tabs) to prove cannot bypass validation
+    // TODO: all four populated with non-whitespace values returns true
+
+    #[test]
+    fn test_all_fields_filled_in() {
+        let form = Form::default();
+
+        assert_eq!(form.form_validation(), false);
+    }
+}
