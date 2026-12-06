@@ -2,6 +2,7 @@
 //!
 //! Provides the UI layout and handles all form data
 
+use async_std;
 use iced::widget::{Column, Row, button, container, text, text_input};
 use iced::{Alignment, Color, Element, Task};
 use rkyv::{Archive, Deserialize, Serialize};
@@ -130,13 +131,15 @@ impl Form {
 
     // send data to Axum using the CreateMemory struct
     // this is for creating the form data to zero copy frameworks
-    pub fn to_memory(&self) -> Result<Vec<u8>, String> {
+    pub async fn to_memory(&self) -> Result<Vec<u8>, String> {
         let form_data = self.return_form_data();
 
         let memory = CreateMemory {
             id: Uuid::now_v7().into_bytes(),
             title: self.title.clone(),
-            image: std::fs::read(self.image.as_ref().unwrap()).unwrap(),
+            image: async_std::fs::read(self.image.as_ref().unwrap())
+                .await
+                .map_err(|err| err.to_string())?,
             description: self.description.clone(),
             tags: form_data
                 .tags
@@ -150,11 +153,17 @@ impl Form {
                 .as_millis() as i64,
         };
 
-        let z = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).expect("Reason");
+        let z = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).map_err(|error| {
+            if error.to_string().is_empty() {
+                error.to_string()
+            } else {
+                println!("Data sent successfully").to_string()
+            }
+        })?;
 
         println!("data: Data received successfully");
 
-        Ok(z.into_vec())
+        Ok(Vec::from(z))
     }
 
     // runs form validation on all input boxes including image picker
