@@ -131,7 +131,7 @@ impl Form {
 
     // send data to Axum using the CreateMemory struct
     // this is for creating the form data to zero copy frameworks
-    pub async fn to_memory(&self) -> Result<Vec<u8>, String> {
+    pub async fn to_memory(self) -> Result<Vec<u8>, String> {
         let form_data = self.return_form_data();
 
         let memory = CreateMemory {

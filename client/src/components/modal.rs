@@ -18,6 +18,7 @@ pub(crate) enum MsgModal {
     CloseModal, // Closed the model when called
     Submit,     // Submit the data from model
     Form(MsgForm),
+    ResetForm(Result<Vec<u8>, String>),
 }
 
 impl Modal {
@@ -36,17 +37,26 @@ impl Modal {
             }
             MsgModal::Submit => {
                 if self.form.form_validation() {
-                    self.show_modal = false; // closes the model on form submit
+                    let form = self.form.clone();
 
-                    // handler to submit the data to server
-                    self.form.to_memory().expect("There is nothing to submit");
-
-                    // Resets the form once data has been submitted
-                    self.form = Form::default();
+                    Task::perform(form.to_memory(), MsgModal::ResetForm)
+                } else {
+                    Task::none()
                 }
-
-                Task::none()
             }
+            MsgModal::ResetForm(reset) => match reset {
+                Ok(_reset_form) => {
+                    self.show_modal = false;
+                    self.form = Form::default();
+
+                    Task::none()
+                }
+                Err(error) => {
+                    println!("{}", error);
+
+                    Task::none()
+                }
+            },
             MsgModal::Form(form) => self.form.form_update(form).map(MsgModal::Form),
         }
     }
