@@ -220,4 +220,17 @@ mod tests {
 
         assert_eq!(form.form_validation(), false);
     }
+
+    #[test]
+    fn test_missing_image() {
+        let form = Form::default();
+
+        let result = async_std::task::block_on(form.to_memory());
+        assert!(
+            result
+                .unwrap_err()
+                .to_string()
+                .contains("There is no image")
+        );
+    }
 }
