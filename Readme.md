@@ -100,6 +100,7 @@ podman start surrealdb
     |-- app.rs # Main entry point into application
     |-- components/
         |-- mod.rs # Give right of passage for main.rs file into components directory
+        |-- form.rs # This is the form that sits in teh modal box
         |-- modal.rs # Controls the flow of whenever a modal is called
 |-- server/
     |-- src/
