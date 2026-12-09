@@ -1,9 +1,10 @@
 use axum::Router;
-use axum::routing::get;
 use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Ws;
 use surrealdb::opt::auth::Root;
 use surrealdb::types::{RecordId, SurrealValue};
+
+mod memories;
 
 #[derive(Debug, SurrealValue)]
 struct Name {
@@ -52,14 +53,16 @@ async fn main() -> surrealdb::Result<()> {
     let people: Vec<Record> = db.select("person").await?;
     dbg!(people);
 
-    let app = Router::new().route(
-        "/",
-        get(|| async { "Hello, world!" }).post(|| async { "Received POST request." }),
-    );
+    // let app = Router::new().route(
+    //     "/",
+    //     get(|| async { "Hello, world!" }).post(|| async { "Received POST request." }),
+    // );
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
-    println!("listening on {}", listener.local_addr().unwrap());
-    axum::serve(listener, app).await.unwrap();
+    let app = Router::new().nest("/api/memories", memories::memories());
+
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+    println!("listening on {}", listener.local_addr()?);
+    axum::serve(listener, app).await?;
 
     Ok(())
 }

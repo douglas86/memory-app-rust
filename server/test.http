@@ -17,4 +17,7 @@ Accept: application/json
 NS: test
 DB: test
 
+### Test Memories route
+GET {{host}}/api/memories
+
 INFO FOR DB;
