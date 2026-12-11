@@ -58,7 +58,9 @@ async fn main() -> surrealdb::Result<()> {
     //     get(|| async { "Hello, world!" }).post(|| async { "Received POST request." }),
     // );
 
-    let app = Router::new().nest("/api/memories", memories::memories());
+    let app = Router::new()
+        .nest("/api/memories", memories::memories())
+        .with_state(db);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
     println!("listening on {}", listener.local_addr()?);
