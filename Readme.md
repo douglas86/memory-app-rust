@@ -5,7 +5,8 @@
 - [Setting up Surreal DB](#setting-up-surreal-db)
 
 1. [Project Structure](#project-structure)
-2. [Credits](#credits)
+2. [Rust Documentation](#rust-documentation)
+3. [Credits](#credits)
 
 ---
 
@@ -105,9 +106,28 @@ podman start surrealdb
 |-- server/
     |-- src/
         |-- main.rs # Runs a simple get and post request from the home route
+        |-- memories.rs # Routes used for storing and fetching form data from DB
     |-- test.http # Test Get and Post route from home path
 |-- add_one/
 ```
+
+---
+
+# [Rust Documentation](#table-of-content)
+
+To generate the rust documentation for the server run the following command
+
+```bash
+cargo doc -p server --open --no-deps --document-private-items
+```
+
+Explanation of the above command:
+
+- cargo doc: runs the rust documentation
+- -p server: only use documentation in the server crate
+- --open: open the documentation when finished building
+- --no-deps: only build the documents in my project no external dependencies
+- --document-private-items: generate documentation for private functions and public functions
 
 ---
 
