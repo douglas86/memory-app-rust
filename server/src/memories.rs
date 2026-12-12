@@ -57,18 +57,22 @@ async fn create_record(
     State(db): State<Surreal<Client>>,
     bytes: Bytes,
 ) -> Result<StatusCode, (StatusCode, String)> {
-    let id = Uuid::new_v7(); // create an id uses the timestamp in microseconds
     let archived: CreateMemory = rkyv::from_bytes::<CreateMemory, Error>(&bytes)
-        .map_err(|err| (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))?;
+        .map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()))?;
+    let id = Uuid::from(uuid::Uuid::from_bytes(archived.id)); // reconstruct id from bytes array for DB
     // Create the data in the database
     let created: Option<DataBase> = db // Takes in the Database to return the data saved to DB
         .create(("Memories", id))
         .content(DataBase {
-            title: "Database".to_string(),
-            image: Vec::new(),
-            description: "description".to_string(),
-            tags: Vec::new(),
-            created_at: Datetime::now(),
+            title: archived.title,
+            image: archived.image,
+            description: archived.description,
+            tags: archived.tags,
+            created_at: Datetime::from_timestamp(
+                archived.created_at.div_euclid(1_000),
+                (archived.created_at.rem_euclid(1_000) as u32) * 1_000_000,
+            )
+            .ok_or_else(|| (StatusCode::BAD_REQUEST, "Invalid Timestamp".to_string()))?,
         })
         .await
         .map_err(|err| (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))?;
