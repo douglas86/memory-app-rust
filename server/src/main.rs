@@ -2,13 +2,10 @@
 //!
 //! Receives incoming requests from a zero copy framework like rkyv and serializes it for database storage.
 
-use axum::Router;
 use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Ws;
 use surrealdb::opt::auth::Root;
 
-// All separate files are imported here
-mod memories;
 
 /// Main entry to axum
 #[tokio::main]
@@ -27,9 +24,11 @@ async fn main() -> surrealdb::Result<()> {
     db.use_ns("main").use_db("main").await?;
 
     // Define all routes for the application sharing db with all connections
-    let app = Router::new()
-        .nest("/api/memories", memories::memories())
-        .with_state(db);
+    // let app = Router::new()
+    //     .nest("/api/memories", memories::memories())
+    //     .with_state(db);
+
+    let app = server::build_app(db);
 
     // Run server and listen on port specified
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
