@@ -6,7 +6,6 @@ use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Ws;
 use surrealdb::opt::auth::Root;
 
-
 /// Main entry to axum
 #[tokio::main]
 async fn main() -> surrealdb::Result<()> {
@@ -22,11 +21,6 @@ async fn main() -> surrealdb::Result<()> {
 
     // Sets the active namespace and database connections to main
     db.use_ns("main").use_db("main").await?;
-
-    // Define all routes for the application sharing db with all connections
-    // let app = Router::new()
-    //     .nest("/api/memories", memories::memories())
-    //     .with_state(db);
 
     let app = server::build_app(db);
 
