@@ -1,17 +1,17 @@
-@host = http://localhost:3000
-@server = http://127.0.0.1:8080
+@api = http://localhost:3000
+@db = http://127.0.0.1:8080
 
 ### Test Root Endpoint
-GET {{host}}
+GET {{db}}
 
 ### Test Root Endpoint
-POST {{host}}
+GET {{api}}
 
 ### check Server health
-GET {{server}}/health
+GET {{db}}/health
 
 ### Test SurrealDB via SQL
-POST {{server}}/sql
+POST {{db}}/sql
 Authorization: Basic cm9vdDpyb290
 Accept: application/json
 NS: test
