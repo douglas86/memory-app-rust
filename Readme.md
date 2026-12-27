@@ -105,8 +105,13 @@ podman start surrealdb
         |-- modal.rs # Controls the flow of whenever a modal is called
 |-- server/
     |-- src/
+        |-- lib.rs # This is were all the server endpoints sit
         |-- main.rs # Runs a simple get and post request from the home route
+        |-- health.rs # get health check for if server is running and healthy
         |-- memories.rs # Routes used for storing and fetching form data from DB
+        |-- root.rs # home routes to server
+    |-- tests/
+        |-- integration_tests.rs # integration tests for all server endpoints post and get
     |-- test.http # Test Get and Post route from home path
 |-- add_one/
 ```
