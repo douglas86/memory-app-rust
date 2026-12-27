@@ -62,4 +62,14 @@ mod tests {
 
         Ok(())
     }
+
+    #[tokio::test]
+    async fn test_create_record_400_bad_request() -> surrealdb::Result<()> {
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn test_create_record_500_internal_server_error() -> surrealdb::Result<()> {
+        Ok(())
+    }
 }
