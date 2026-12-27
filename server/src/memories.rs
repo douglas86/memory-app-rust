@@ -61,7 +61,7 @@ async fn create_record(
         .map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()))?;
     let id = Uuid::from(uuid::Uuid::from_bytes(archived.id)); // reconstruct id from bytes array for DB
     // Create the data in the database
-    let created: Option<DataBase> = db // Takes in the Database to return the data saved to DB
+    let _created: Option<DataBase> = db // Takes in the Database to return the data saved to DB
         .create(("Memories", id))
         .content(DataBase {
             title: archived.title,
