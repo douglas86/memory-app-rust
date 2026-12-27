@@ -77,9 +77,6 @@ async fn create_record(
         .await
         .map_err(|err| (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()))?;
 
-    // Debugger used to return data created in DB
-    dbg!(created);
-
     // Once data has been created return 201 http code
     Ok(StatusCode::CREATED)
 }

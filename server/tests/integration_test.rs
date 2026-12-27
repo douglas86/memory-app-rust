@@ -107,6 +107,43 @@ mod tests {
 
     #[tokio::test]
     async fn test_create_record_500_internal_server_error() -> surrealdb::Result<()> {
+        let (app, _db) = create_connection_pool().await;
+
+        let id = Uuid::now_v7().into_bytes();
+        let memory = CreateMemory {
+            id,
+            title: "This is a title".to_string(),
+            image: vec![5],
+            description: "This is a description".to_string(),
+            tags: vec!["This is a tag".to_string()],
+            created_at: Datetime::now().timestamp_millis(),
+        };
+
+        let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+
+        let body = axum::body::Body::from(bytes.clone().into_vec());
+        let request = axum::http::Request::builder()
+            .method("POST")
+            .uri("/api/memories")
+            .body(body)
+            .unwrap();
+
+        let body_2 = axum::body::Body::from(bytes.into_vec());
+        let request_2 = axum::http::Request::builder()
+            .method("POST")
+            .uri("/api/memories")
+            .body(body_2)
+            .unwrap();
+
+        // wait on the response from /api/memories endpoint
+        let response = app.clone().oneshot(request).await.unwrap();
+        let response_2 = app.oneshot(request_2).await.unwrap();
+
+        // test that record created first
+        assert_eq!(response.status(), StatusCode::CREATED);
+        // once created try inserted exact same id and server should throw error
+        assert_eq!(response_2.status(), StatusCode::INTERNAL_SERVER_ERROR);
+
         Ok(())
     }
 }
