@@ -67,6 +67,7 @@ mod tests {
     async fn test_create_record_400_bad_request() -> surrealdb::Result<()> {
         let (app, _db) = create_connection_pool().await;
 
+        // test bad bytes received by server
         let body = axum::body::Body::from("This is a test");
         let request = axum::http::Request::builder()
             .method("POST")
@@ -74,9 +75,30 @@ mod tests {
             .body(body)
             .unwrap();
 
-        let response = app.oneshot(request).await.unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+
+        // test timestamp is correct
+        let id = Uuid::now_v7().into_bytes();
+        let memory = CreateMemory {
+            id,
+            title: "This is a title".to_string(),
+            image: vec![5],
+            description: "This is a description".to_string(),
+            tags: vec!["This is a tag".to_string()],
+            created_at: i64::MAX,
+        };
+        let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+        let body = axum::body::Body::from(bytes.into_vec());
+        let request_timestamp = axum::http::Request::builder()
+            .method("POST")
+            .uri("/api/memories")
+            .body(body)
+            .unwrap();
+
+        let response_timestamp = app.oneshot(request_timestamp).await.unwrap();
 
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(response_timestamp.status(), StatusCode::BAD_REQUEST);
 
         Ok(())
     }
