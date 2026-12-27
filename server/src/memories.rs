@@ -25,12 +25,12 @@ struct DataBase {
 
 #[derive(Archive, Serialize, Deserialize, Debug, Clone)]
 pub struct CreateMemory {
-    id: [u8; 16],
-    title: String,
-    image: Vec<u8>,
-    description: String,
-    tags: Vec<String>,
-    created_at: i64,
+    pub id: [u8; 16],
+    pub title: String,
+    pub image: Vec<u8>,
+    pub description: String,
+    pub tags: Vec<String>,
+    pub created_at: i64,
 }
 
 /// All routing in this file gets done here

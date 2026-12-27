@@ -1,21 +1,65 @@
-use server;
-use surrealdb::Surreal;
-use surrealdb::engine::remote::ws::Ws;
-use surrealdb::opt::auth::Root;
+mod tests {
+    use axum::Router;
+    use axum::http::StatusCode;
+    use server::memories::CreateMemory;
+    use surrealdb::Surreal;
+    use surrealdb::engine::remote::ws::{Client, Ws};
+    use surrealdb::opt::auth::Root;
+    use surrealdb::types::Datetime;
+    use tower::ServiceExt;
+    use uuid::Uuid;
 
-#[tokio::test]
-async fn test_server() -> surrealdb::Result<()> {
-    let db = Surreal::new::<Ws>("127.0.0.1:8080").await?;
+    async fn create_connection_pool() -> (Router, Surreal<Client>) {
+        let db = Surreal::new::<Ws>("127.0.0.1:8080")
+            .await
+            .expect("Could not create db");
 
-    db.signin(Root {
-        username: "root".to_string(),
-        password: "root".to_string(),
-    })
-    .await?;
+        db.signin(Root {
+            username: "root".to_string(),
+            password: "root".to_string(),
+        })
+        .await
+        .expect("Sorry could not sign you in");
 
-    db.use_ns("test").use_db("test_db").await?;
+        db.use_ns("test")
+            .use_db("test_db")
+            .await
+            .expect("Sorry could not use the test db");
 
-    let _app = server::build_app(db);
+        let app = server::build_app(db.clone());
 
-    Ok(())
+        (app, db)
+    }
+
+    // Test to create a record in Surreal DB
+    #[tokio::test]
+    async fn test_create_record_201_created() -> surrealdb::Result<()> {
+        let (app, _db) = create_connection_pool().await;
+        let id = Uuid::now_v7().into_bytes();
+        let memory = CreateMemory {
+            id,
+            title: "This is a title".to_string(),
+            image: vec![5],
+            description: "This is a description".to_string(),
+            tags: vec!["This is a tag".to_string()],
+            created_at: Datetime::now().timestamp_millis(),
+        };
+
+        let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+        let body = axum::body::Body::from(bytes.into_vec());
+        let request = axum::http::Request::builder()
+            .method("POST")
+            .uri("/api/memories")
+            .body(body)
+            .unwrap();
+
+        // wait on the response from /api/memories endpoint
+        let response = app.oneshot(request).await.unwrap();
+
+        // assertion check must equal the created code and response status code
+        // both should be 201 http status code
+        assert_eq!(response.status(), StatusCode::CREATED);
+
+        Ok(())
+    }
 }
