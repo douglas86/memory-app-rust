@@ -1,65 +1,34 @@
-use axum::Router;
-use axum::routing::get;
+//! Axum Server used for generating API endpoints to serve iced toolkit and surreal db.
+//!
+//! Receives incoming requests from a zero copy framework like rkyv and serializes it for database storage.
+
 use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Ws;
 use surrealdb::opt::auth::Root;
-use surrealdb::types::{RecordId, SurrealValue};
 
-#[derive(Debug, SurrealValue)]
-struct Name {
-    first: String,
-    last: String,
-}
-#[derive(Debug, SurrealValue)]
-struct Person {
-    title: String,
-    name: Name,
-    marketing: bool,
-}
-
-#[derive(Debug, SurrealValue)]
-struct Record {
-    id: RecordId,
-}
-
+/// Main entry to axum
 #[tokio::main]
 async fn main() -> surrealdb::Result<()> {
+    // Define your database connection
     let db = Surreal::new::<Ws>("127.0.0.1:8080").await?;
 
+    // login into the database
     db.signin(Root {
         username: "root".to_string(),
         password: "root".to_string(),
     })
     .await?;
 
+    // Sets the active namespace and database connections to main
     db.use_ns("main").use_db("main").await?;
 
-    // Create a new person
-    let created: Option<Record> = db
-        .create("person")
-        .content(Person {
-            title: "Founder & CEO".to_string(),
-            name: Name {
-                first: "Tobie".to_string(),
-                last: "Morgan Hitchcock".to_string(),
-            },
-            marketing: true,
-        })
-        .await?;
+    let app = server::build_app(db);
 
-    dbg!(created);
+    // Run server and listen on port specified
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+    println!("listening on {}", listener.local_addr()?);
+    axum::serve(listener, app).await?;
 
-    let people: Vec<Record> = db.select("person").await?;
-    dbg!(people);
-
-    let app = Router::new().route(
-        "/",
-        get(|| async { "Hello, world!" }).post(|| async { "Received POST request." }),
-    );
-
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
-    println!("listening on {}", listener.local_addr().unwrap());
-    axum::serve(listener, app).await.unwrap();
-
+    // This is only reached when the server is shutdown correctly
     Ok(())
 }
