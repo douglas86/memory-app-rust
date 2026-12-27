@@ -65,6 +65,19 @@ mod tests {
 
     #[tokio::test]
     async fn test_create_record_400_bad_request() -> surrealdb::Result<()> {
+        let (app, _db) = create_connection_pool().await;
+
+        let body = axum::body::Body::from("This is a test");
+        let request = axum::http::Request::builder()
+            .method("POST")
+            .uri("/api/memories")
+            .body(body)
+            .unwrap();
+
+        let response = app.oneshot(request).await.unwrap();
+
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
         Ok(())
     }
 

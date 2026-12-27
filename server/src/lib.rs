@@ -8,7 +8,7 @@ mod root;
 
 pub fn build_app(db: Surreal<Client>) -> Router {
     Router::new()
-        .nest("/", root::root())
+        .merge(root::root())
         .nest("/health", health::health())
         .nest("/api/memories", memories::memories())
         .with_state(db)
