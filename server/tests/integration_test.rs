@@ -97,7 +97,9 @@ mod tests {
 
         let response_timestamp = app.oneshot(request_timestamp).await.unwrap();
 
+        // test that if the data is in the incorrect format throws error
         assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        // test that if the timestamp is out of range throw an error
         assert_eq!(response_timestamp.status(), StatusCode::BAD_REQUEST);
 
         Ok(())
