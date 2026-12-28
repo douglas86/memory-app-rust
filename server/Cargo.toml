@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+shared = { path = "../shared" }
 axum = "0.8.9"
 surrealdb = { version = "4.0.0", features = ["kv-mem", "protocol-ws"] }
 tokio = { version = "1.54.1", features = ["full"] }
