@@ -1,3 +1,35 @@
+# Memories CRUD Application
+
+---
+
+# Introduction
+
+## Motivation for this project
+
+This app was originally developed to give me the skills needed to write a full stack Rust application. It is very useful
+for saving your travel photos like when you go on trips somewhere in the world.
+
+## Why this stack?
+
+This application uses the full Rust stack from the frontend to the backend and even the database. Rust was used to offer
+extreme performance and security as we take safety and security very seriously in today's day and age.
+
+Iced was used to provide a clean and responsive user interface. Transferring data to the Axum server using zero copy
+framework which is significantly lower overhead than JSON. Surreal DB was used as a multimodel database to offer greater
+security at the lower level by defining security process on the database schema. Integration
+tests have also been introduced in the Axum server when posting data to database to make sure that all data is kept
+clean while new features are built out.
+
+## Features so far:
+
+- Create memories via a form to store in the database
+- Serializes and deserializes data between iced and Axum using rkyv crate for zero copy framework
+- Significantly lower overhead than JSON
+- Using a multimodel database for storing
+- Integration tests are all passing on the Server
+
+---
+
 # Table of Content
 
 - [Setting up iced](#setting-up-iced)
