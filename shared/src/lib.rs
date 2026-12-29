@@ -16,23 +16,9 @@ pub fn to_bytes(data: TransferData) -> Result<Vec<u8>, String> {
     Ok(Vec::from(z))
 }
 
+// convert zero copy bytes to usable data for storing
 pub fn from_bytes(data: &[u8]) -> Result<TransferData, String> {
     let archived = rkyv::from_bytes::<TransferData, rkyv::rancor::Error>(data)
         .map_err(|error| error.to_string())?;
     Ok(archived)
-}
-
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
 }

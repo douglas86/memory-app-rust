@@ -2,7 +2,6 @@
 //!
 //! Provides the UI layout and handles all form data
 
-use async_std;
 use iced::widget::{Column, Row, button, container, text, text_input};
 use iced::{Alignment, Color, Element, Task};
 use shared::{TransferData, to_bytes};
@@ -148,15 +147,10 @@ impl Form {
 
     // runs form validation on all input boxes including image picker
     pub fn form_validation(&self) -> bool {
-        if !self.title.trim().is_empty()
+        !self.title.trim().is_empty()
             && !self.description.trim().is_empty()
             && !self.tags.trim().is_empty()
             && !self.image.is_none()
-        {
-            true
-        } else {
-            false
-        }
     }
 
     // pick an image but must be png, jpg or jpeg

@@ -47,8 +47,7 @@ mod tests {
 
         let bytes = to_bytes(memory);
 
-        // let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
-        let body = axum::body::Body::from(bytes.unwrap().to_vec());
+        let body = axum::body::Body::from(bytes.unwrap());
         let request = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
@@ -89,10 +88,8 @@ mod tests {
             tags: vec!["This is a tag".to_string()],
             created_at: i64::MAX,
         };
-        // let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
         let bytes = to_bytes(memory).unwrap();
-        // let body = axum::body::Body::from(bytes.into_vec());
-        let body = axum::body::Body::from(bytes.to_vec());
+        let body = axum::body::Body::from(bytes);
         let request_timestamp = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
@@ -123,17 +120,16 @@ mod tests {
             created_at: Datetime::now().timestamp_millis(),
         };
 
-        // let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
         let bytes = to_bytes(memory).unwrap();
 
-        let body = axum::body::Body::from(bytes.clone().to_vec());
+        let body = axum::body::Body::from(bytes.clone());
         let request = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
             .body(body)
             .unwrap();
 
-        let body_2 = axum::body::Body::from(bytes.to_vec());
+        let body_2 = axum::body::Body::from(bytes);
         let request_2 = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
