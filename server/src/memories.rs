@@ -7,8 +7,7 @@ use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
-use rkyv::rancor::Error;
-use rkyv::{Archive, Deserialize, Serialize};
+use shared::from_bytes;
 use surrealdb::Surreal;
 use surrealdb::engine::remote::ws::Client;
 use surrealdb::types::{Datetime, SurrealValue, Uuid};
@@ -23,15 +22,15 @@ struct DataBase {
     created_at: Datetime,
 }
 
-#[derive(Archive, Serialize, Deserialize, Debug, Clone)]
-pub struct CreateMemory {
-    pub id: [u8; 16],
-    pub title: String,
-    pub image: Vec<u8>,
-    pub description: String,
-    pub tags: Vec<String>,
-    pub created_at: i64,
-}
+// #[derive(Archive, Serialize, Deserialize, Debug, Clone)]
+// pub struct CreateMemory {
+//     pub id: [u8; 16],
+//     pub title: String,
+//     pub image: Vec<u8>,
+//     pub description: String,
+//     pub tags: Vec<String>,
+//     pub created_at: i64,
+// }
 
 /// All routing in this file gets done here
 ///
@@ -57,8 +56,9 @@ async fn create_record(
     State(db): State<Surreal<Client>>,
     bytes: Bytes,
 ) -> Result<StatusCode, (StatusCode, String)> {
-    let archived: CreateMemory = rkyv::from_bytes::<CreateMemory, Error>(&bytes)
-        .map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()))?;
+    // let archived: TransferData = rkyv::from_bytes::<TransferData, Error>(&bytes)
+    //     .map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()))?;
+    let archived = from_bytes(&bytes).map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()))?;
     let id = Uuid::from(uuid::Uuid::from_bytes(archived.id)); // reconstruct id from bytes array for DB
     // Create the data in the database
     let _created: Option<DataBase> = db // Takes in the Database to return the data saved to DB

@@ -5712,7 +5712,6 @@ name = "server"
 version = "0.1.0"
 dependencies = [
  "axum",
- "rkyv",
  "shared",
  "surrealdb",
  "tokio",
