@@ -1,7 +1,7 @@
 mod tests {
     use axum::Router;
     use axum::http::StatusCode;
-    use server::memories::CreateMemory;
+    use shared::{TransferData, to_bytes};
     use surrealdb::Surreal;
     use surrealdb::engine::remote::ws::{Client, Ws};
     use surrealdb::opt::auth::Root;
@@ -36,7 +36,7 @@ mod tests {
     async fn test_create_record_201_created() -> surrealdb::Result<()> {
         let (app, _db) = create_connection_pool().await;
         let id = Uuid::now_v7().into_bytes();
-        let memory = CreateMemory {
+        let memory = TransferData {
             id,
             title: "This is a title".to_string(),
             image: vec![5],
@@ -45,8 +45,10 @@ mod tests {
             created_at: Datetime::now().timestamp_millis(),
         };
 
-        let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
-        let body = axum::body::Body::from(bytes.into_vec());
+        let bytes = to_bytes(memory);
+
+        // let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+        let body = axum::body::Body::from(bytes.unwrap().to_vec());
         let request = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
@@ -79,7 +81,7 @@ mod tests {
 
         // test timestamp is correct
         let id = Uuid::now_v7().into_bytes();
-        let memory = CreateMemory {
+        let memory = TransferData {
             id,
             title: "This is a title".to_string(),
             image: vec![5],
@@ -87,8 +89,10 @@ mod tests {
             tags: vec!["This is a tag".to_string()],
             created_at: i64::MAX,
         };
-        let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
-        let body = axum::body::Body::from(bytes.into_vec());
+        // let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+        let bytes = to_bytes(memory).unwrap();
+        // let body = axum::body::Body::from(bytes.into_vec());
+        let body = axum::body::Body::from(bytes.to_vec());
         let request_timestamp = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
@@ -110,7 +114,7 @@ mod tests {
         let (app, _db) = create_connection_pool().await;
 
         let id = Uuid::now_v7().into_bytes();
-        let memory = CreateMemory {
+        let memory = TransferData {
             id,
             title: "This is a title".to_string(),
             image: vec![5],
@@ -119,16 +123,17 @@ mod tests {
             created_at: Datetime::now().timestamp_millis(),
         };
 
-        let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+        // let bytes = rkyv::to_bytes::<rkyv::rancor::Error>(&memory).unwrap();
+        let bytes = to_bytes(memory).unwrap();
 
-        let body = axum::body::Body::from(bytes.clone().into_vec());
+        let body = axum::body::Body::from(bytes.clone().to_vec());
         let request = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
             .body(body)
             .unwrap();
 
-        let body_2 = axum::body::Body::from(bytes.into_vec());
+        let body_2 = axum::body::Body::from(bytes.to_vec());
         let request_2 = axum::http::Request::builder()
             .method("POST")
             .uri("/api/memories")
