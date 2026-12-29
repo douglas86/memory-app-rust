@@ -5,7 +5,7 @@
 use async_std;
 use iced::widget::{Column, Row, button, container, text, text_input};
 use iced::{Alignment, Color, Element, Task};
-use rkyv::{Archive, Deserialize, Serialize};
+use shared::{TransferData, to_bytes};
 use std::path::PathBuf;
 use uuid::Uuid;
 
@@ -15,16 +15,6 @@ pub struct Form {
     image: Option<PathBuf>,
     description: String,
     tags: String,
-}
-
-#[derive(Archive, Serialize, Deserialize, Debug, Clone)]
-pub struct CreateMemory {
-    id: [u8; 16],
-    title: String,
-    image: Vec<u8>,
-    description: String,
-    tags: Vec<String>,
-    created_at: i64,
 }
 
 #[derive(Debug, Clone)]
@@ -134,7 +124,7 @@ impl Form {
     pub async fn to_memory(self) -> Result<Vec<u8>, String> {
         let form_data = self.return_form_data();
 
-        let memory = CreateMemory {
+        let memory = TransferData {
             id: Uuid::now_v7().into_bytes(),
             title: self.title.clone(),
             image: async_std::fs::read(self.image.as_ref().ok_or("There is no image")?)
@@ -153,12 +143,7 @@ impl Form {
                 .as_millis() as i64,
         };
 
-        let z =
-            rkyv::to_bytes::<rkyv::rancor::Error>(&memory).map_err(|error| error.to_string())?;
-
-        println!("data: Data received successfully");
-
-        Ok(Vec::from(z))
+        to_bytes(memory)
     }
 
     // runs form validation on all input boxes including image picker

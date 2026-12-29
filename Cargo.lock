@@ -918,7 +918,6 @@ dependencies = [
  "async-std",
  "iced",
  "rfd",
- "rkyv",
  "shared",
  "uuid",
 ]
@@ -5755,6 +5754,9 @@ dependencies = [
 [[package]]
 name = "shared"
 version = "0.1.0"
+dependencies = [
+ "rkyv",
+]
 
 [[package]]
 name = "shlex"
