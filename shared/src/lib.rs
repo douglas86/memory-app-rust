@@ -10,6 +10,7 @@ pub struct TransferData {
     pub created_at: i64,
 }
 
+// convert from inputted data to bytes to send over the wire as zero copy framework
 pub fn to_bytes(data: TransferData) -> Result<Vec<u8>, String> {
     let z = rkyv::to_bytes::<rkyv::rancor::Error>(&data).map_err(|error| error.to_string())?;
     Ok(Vec::from(z))
