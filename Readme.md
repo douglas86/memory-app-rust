@@ -2,7 +2,7 @@
 
 ---
 
-# Introduction
+# [Introduction](#table-of-content)
 
 ## Motivation for this project
 
@@ -32,13 +32,155 @@ clean while new features are built out.
 
 # Table of Content
 
-- [Setting up iced](#setting-up-iced)
-- [Setting up Axum](#setting-up-axum)
-- [Setting up Surreal DB](#setting-up-surreal-db)
+- [Introduction](#introduction)
+- [How I set up this project with Iced, Axum and Surreal DB](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
+- [Getting Started](#getting-started)
 
-1. [Project Structure](#project-structure)
-2. [Rust Documentation](#rust-documentation)
-3. [Credits](#credits)
+---
+
+## [How I set up this project with Iced, Axum and Surreal DB](#table-of-content)
+
+1. [Setting up the Workspace](#setting-up-the-workspace)
+2. [Setting up iced](#setting-up-iced-1)
+3. [Setting up Axum](#setting-up-axum-1)
+4. [Setting up Surreal DB](#setting-up-surreal-db-1)
+
+### [Setting up the Workspace](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
+
+What is a Workspace?
+
+A workspace is a set of packages that share the same Cargo.lock and output directory. A workspace consists of two types
+of creates that are stored in the workspace. A binary crate and a library crate. A binary crate consists of a crate that
+can run completely independent of all other crates with its own main function. A library crate is normally a crate when
+there is certain logic that is shared between your binary crates like structs, functions or any other reusable code in
+your workspace.
+
+Creating the workspace
+
+```bash
+mkdir add
+cd add
+```
+
+mkdir add - this will create the directory called add which will be for our new workspace
+
+cd add - change directory into add
+
+Once you are in the add directory, create a file Called Cargo.toml. this file is used for keeping track of all workspace
+functionality.
+
+Cargo.toml
+
+```toml
+[workspace]
+resolver = "3"
+```
+
+Add the following above to the toml file. The word in brackets means that you are defining information for the Workspace
+that we are trying to create. Resolver is the rust algorithm that determines which features get turned on for your
+dependencies and which compatible versions get picked when solving the dependencies graph. resolver 3 is the latest for
+the version of Rust that was released in 2024.
+
+Next, we'll create the client binary crate which is used for the [iced](#setting-up-iced-1) desktop application.
+
+```bash
+cargo new client
+```
+
+Running cargo new also adds the new client to the members list in the main Cargo.toml file for this workspace.
+
+```toml
+[workspace]
+resolver = "3"
+members = ["client"]
+```
+
+At this point we should see a file structure that looks similar to this.
+
+```text
+|-- Cargo.lock
+|-- Cargo.toml
+|-- client/
+    |-- Cargo.toml
+    |-- src/
+        |-- main.rs
+|-- target/
+```
+
+The workspace will always only have one target directory. This directory is to keep track of all artifacts for the
+workspace. The reason being that crates that are created in the workspace are meant to depend on one another when a
+project is being built.
+
+Creating the second package within the workspace. We will be creating a library crate as there is some code that is
+needing to be shared between iced and Axum.
+
+```bash
+cargo new shared --lib
+```
+
+The main Cargo.toml file includes the following information.
+
+```toml
+[workspace]
+resolver = "3"
+members = ["client", "shared"]
+```
+
+You should now have the following directory structure for your workspace.
+
+```text
+|-- Cargo.lock
+|-- Cargo.toml
+|-- client/
+    |-- Cargo.toml
+    |-- src/
+        |-- main.rs
+|-- shared/
+    |-- Cargo.toml
+    |-- src/
+        |-- lib.rs
+|-- target/
+```
+
+In order to have the client depend on the shared library crate that was created. We need to add a path dependency to the
+Cargo.toml in the client binary crate.
+
+Filename: client/Cargo.toml
+
+```toml
+[dependencies]
+shared = { path = "../shared" }
+```
+
+Cargo doesn't assume that crates belong to each other so we have to be explicit about adding the dependency path. Next
+step would be to build the dependency tree.
+
+```bash
+cargo build
+```
+
+If you are wanting to run one of the creates independently of the other run the following command.
+
+```bash
+cargo run -p client
+```
+
+This runs the code in client/src/main.rs, which depends on shared crate. The only crate that still needs to be added is
+the one for Axum which we can call server, and it is created exactly the same way that we created the client binary
+crate.
+
+I followed the following [Tutorial](https://doc.rust-lang.org/book/ch14-03-cargo-workspaces.html) for setting up the
+workspace.
+
+### [Setting up iced](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
+
+### [Setting up Axum](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
+
+### [Setting up Surreal DB](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
+
+---
+
+## [Getting Started](#table-of-content)
 
 ---
 
