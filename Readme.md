@@ -174,6 +174,90 @@ workspace.
 
 ### [Setting up iced](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
 
+Icen embraces the Elm Architecture as the most natural approach for architecting interactive applications. Therefore,
+when using iced, we will be dealing with the four main ideas we introduce in iced: state, messages, update logic and
+view logic.
+
+- State (AppState): A struct holding your application's data
+- Message (Message): An enum representing user interactions or events
+- Update logic (update): A function that modifies the state when a message is received.
+- View login (view): A function that renders widgets based on the current state.
+
+When you have created a client workspace using the above information. Install the iced package into that directory.
+
+```bash
+cargo add iced -p client
+```
+
+The command above will add the iced crate to the toml file in the client directory under dependencies. Add the following
+code to the main.rs file which will render a button using the dark theme where you can increment and decrement the
+button.
+
+```rust
+use iced::widget::{button, column, container, text};
+use iced::{Center, Element, Fill, Theme};
+
+pub fn main() -> iced::Result {
+    // 1. Initialize and run the application using the builder pattern
+    iced::application(boot, update, view)
+        .theme(Theme::Dark)
+        .centered()
+        .window_size((400.0, 300.0))
+        .run()
+}
+
+// 2. Define your application state
+struct AppState {
+    count: i64,
+}
+
+// 3. Define your messages (events)
+#[derive(Debug, Clone, Copy)]
+enum Message {
+    Increment,
+    Decrement,
+}
+
+// 4. Initialize the state
+fn boot() -> AppState {
+    AppState { count: 0 }
+}
+
+// 5. Handle state transitions
+fn update(state: &mut AppState, message: Message) {
+    match message {
+        Message::Increment => state.count += 1,
+        Message::Decrement => state.count -= 1,
+    }
+}
+
+// 6. Build the UI widgets
+fn view(state: &AppState) -> Element<'_, Message> {
+    let content = column![
+        button("+").on_press(Message::Increment),
+        text(state.count).size(30),
+        button("-").on_press(Message::Decrement),
+    ]
+        .spacing(15)
+        .align_x(Center);
+
+    container(content)
+        .width(Fill)
+        .height(Fill)
+        .center_x(Fill)
+        .center_y(Fill)
+        .into()
+}
+```
+
+In order to run this program use the following command which will open iced in a display dialogue.
+
+```bash
+cargo run -p client
+```
+
+Note: The first build will take a moment as Cargo compiles the wgpu rendering backend and windowing dependencies.
+
 ### [Setting up Axum](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
 
 ### [Setting up Surreal DB](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
