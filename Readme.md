@@ -41,8 +41,8 @@ clean while new features are built out.
 ## [How I set up this project with Iced, Axum and Surreal DB](#table-of-content)
 
 1. [Setting up the Workspace](#setting-up-the-workspace)
-2. [Setting up iced](#setting-up-iced-1)
-3. [Setting up Axum](#setting-up-axum-1)
+2. [Setting up iced](#setting-up-iced)
+3. [Setting up Axum](#setting-up-axum)
 4. [Setting up Surreal DB](#setting-up-surreal-db-1)
 
 ### [Setting up the Workspace](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
@@ -260,62 +260,120 @@ Note: The first build will take a moment as Cargo compiles the wgpu rendering ba
 
 ### [Setting up Axum](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
 
+Axum is an HTTP routing and request-handling library that focuses on ergonomics and modularity.
+
+#### High-level features
+
+- Route requests to handlers with a macro-free API
+- Declaratively parse requests using extractors.
+- Simple and predictable error handling model.
+- Generate responses with minimal boilerplate.
+- Take full advantages of the tower and tower-http ecosystem of middleware, services and utilities.
+
+Using the above exam setup up a cargo workspace called server and use the below command to install Axum.
+
+```bash
+cargo add axum tokio --features tokio/full -p server
+```
+
+Once Axum and tokio is installed it will place the package in toml file in the server workspace under dependencies.
+
+Place the following code into main.rs in the server workspace to set up a simple Hello World program.
+
+```rust
+use axum::{
+    routing::get,
+    Router,
+};
+
+#[tokio::main]
+async fn main() {
+    // build our application with a single route
+    let app = Router::new().route("/", get(|| async { "Hello, World!" }));
+
+    // run our app with hyper, listening globally on port 3000
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    axum::serve(listener, app).await.unwrap();
+}
+```
+
+Use the following command to run the Axum server and test the hello world endpoint using a test file. Called test.http
+
+```bash
+cargo run -p server
+```
+
+The command above will run on port 3000 for you to then test the endpoint.
+
+Filename: test.http
+
+```http request
+@api = http://localhost:3000
+
+### Test Root Endpoint
+GET {{api}}
+```
+
+That would be the final setup of a simple hello world program. There is two tutorials that you can use to get this up
+and running either the official Axum book or a Getting started with Axum website.
+
+[Tutorial](https://docs.rs/axum/latest/axum/) on the official Axum book.
+[Tutorial](https://www.rustfinity.com/blog/axum-rust-tutorial) on Getting started with Axum.
+
+If you are wanting to set up routing in your application.
+
+#### Routing
+
+```rust
+use axum::{Router, routing::get};
+
+// our router
+let app = Router::new()
+.route("/", get(root))
+.route("/foo", get(get_foo).post(post_foo))
+.route("/foo/bar", get(foo_bar));
+
+// which calls one of these handlers
+async fn root() {}
+async fn get_foo() {}
+async fn post_foo() {}
+async fn foo_bar() {}
+```
+
+#### Handlers
+
+In Axum a "handler" is an async function that accepts zero or more "extractors" as arguments and returns something that
+can be converted into a response. Handlers are where the application logic lives and Axum applications are built by
+routing between handlers.
+
+#### Extractors
+
+An extractor is a type that implements FromRequest or FromRequestParts. Extractors are how you pick apart the incoming
+request to get the parts your handler needs.
+
+```rust
+use axum::extract::{Path, Query, Json};
+use std::collections::HashMap;
+
+// `Path` gives you the path parameters and deserializes them.
+async fn path(Path(user_id): Path<u32>) {}
+
+// `Query` gives you the query parameters and deserializes them.
+async fn query(Query(params): Query<HashMap<String, String>>) {}
+
+// Buffer the request body and deserialize it as JSON into a
+// `serde_json::Value`. `Json` supports any type that implements
+// `Serde::Deserialize`.
+async fn json(Json(payload): Json<serde_json::Value>) {}
+```
+
 ### [Setting up Surreal DB](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
 
----
-
-## [Getting Started](#table-of-content)
-
----
-
-## [Setting up iced](#table-of-content)
-
-This creates a new workspace called client
-
-```bash
-cargo new client
-```
-
-This adds the iced toolkit to the client workspace
-
-```bash
-cargo add iced -p client
-```
-
-[Tutorial](https://book.iced.rs/first-steps.html) to get a simple increment and decrement button to work with the iced
-toolkit
-
----
-
-## [Setting up Axum](#table-of-content)
-
-This creates a new workspace called server
-
-```bash
-cargo new server
-```
-
-Add Axum and Tokio packages to the cargo.toml file
-
-```bash
-cargo add axum -p server
-cargo add tokio --features full -p server
-```
-
-[Tutorial](https://www.rustfinity.com/blog/axum-rust-tutorial) to get a simple get and post request for a hello world
-program
-
-create a file call test.http this is where all the tests sit for the http requests
-
----
-
-## [Setting up surreal DB](#table-of-content)
-
-### Installing Podman
+#### Installing Podman
 
 Development Setup: Podman on Windows
 
-### 1. Installations
+#### 1. Installations
 
 Install the official Podman CLI toolchain via Windows Package Manager:
 
