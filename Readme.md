@@ -34,7 +34,6 @@ clean while new features are built out.
 
 - [Introduction](#introduction)
 - [How I set up this project with Iced, Axum and Surreal DB](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
-- [Getting Started](#getting-started)
 
 ---
 
@@ -43,7 +42,7 @@ clean while new features are built out.
 1. [Setting up the Workspace](#setting-up-the-workspace)
 2. [Setting up iced](#setting-up-iced)
 3. [Setting up Axum](#setting-up-axum)
-4. [Setting up Surreal DB](#setting-up-surreal-db-1)
+4. [Setting up Surreal DB](#setting-up-surreal-db)
 
 ### [Setting up the Workspace](#how-i-set-up-this-project-with-iced-axum-and-surreal-db)
 
@@ -81,7 +80,7 @@ that we are trying to create. Resolver is the rust algorithm that determines whi
 dependencies and which compatible versions get picked when solving the dependencies graph. resolver 3 is the latest for
 the version of Rust that was released in 2024.
 
-Next, we'll create the client binary crate which is used for the [iced](#setting-up-iced-1) desktop application.
+Next, we'll create the client binary crate which is used for the [iced](#setting-up-iced) desktop application.
 
 ```bash
 cargo new client
